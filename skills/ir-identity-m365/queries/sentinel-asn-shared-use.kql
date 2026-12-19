@@ -1,0 +1,10 @@
+// Q-ID-07 (Sentinel) Is this ASN safe to block? Run BEFORE any ASN-based block or hunt.
+// Many distinct users succeeding from it = shared infrastructure (residential ISP, consumer VPN): do NOT block by ASN.
+SigninLogs
+| where TimeGenerated between (datetime(<T0>) .. datetime(<T1>))
+| where tostring(AutonomousSystemNumber) == "<ASN>"
+| summarize attempts = count(), succeeded = countif(ResultType == "0"),
+            successUsers = dcountif(UserPrincipalName, ResultType == "0")
+| extend verdict = case(succeeded == 0, "no legitimate use seen - still block by CIDR, not ASN",
+                        successUsers >= 5, "SHARED - do not block by ASN",
+                        "block by CIDR only")

@@ -1,0 +1,9 @@
+// Q-EP-24 (Defender, review-only) Rare binaries in user-writable paths whose signer doesn't match their claimed company.
+// Known false positives: legitimate software signed by an individual developer.
+DeviceProcessEvents
+| where Timestamp >= ago(30d)
+| where FolderPath has_any (@"\AppData\Local\", @"\AppData\Roaming\", @"\Downloads\", @"\Temp\")
+| summarize Devices = dcount(DeviceId), Company = any(ProcessVersionInfoCompanyName), Path = any(FolderPath) by SHA1, FileName
+| invoke FileProfile(SHA1, 1000)
+| extend SignerMismatch = isnotempty(Company) and isnotempty(Signer) and Signer !contains Company
+| order by SignerMismatch desc, GlobalPrevalence asc

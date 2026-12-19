@@ -1,0 +1,8 @@
+// Q-EP-12 (Defender) WMI event-consumer bindings fleet-wide. Baseline management agents by creator + prevalence, then examine outliers.
+// Flag ActiveScript/CommandLine consumers with bxor / FromBase64 / DownloadString / WScript.Shell / hidden window.
+// The AdditionalFields keys are not documented by the vendor and vary by sensor version; the raw JSON is kept
+// so nothing is lost if a key name differs. Run `| take 5 | project AdditionalFields` once to see your tenant's keys.
+DeviceEvents
+| where Timestamp > ago(30d) and ActionType == "WmiBindEventFilterToConsumer"
+| extend AF = parse_json(AdditionalFields)
+| project Timestamp, DeviceName, Consumer = tostring(AF.Consumer), Namespace = tostring(AF.Namespace), PossibleCause = tostring(AF.PossibleCause), ESS = tostring(AF.ESS), AdditionalFields, InitiatingProcessAccountName, InitiatingProcessAccountSid, InitiatingProcessFileName, InitiatingProcessCommandLine

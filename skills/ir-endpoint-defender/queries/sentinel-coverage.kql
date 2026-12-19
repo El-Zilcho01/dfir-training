@@ -1,0 +1,9 @@
+// Q-EP-00s (Sentinel) COVERAGE for non-Defender sources that endpoint negatives often rest on.
+// A missing row = not ingested. Then positive-control each source against a contact you KNOW happened.
+union isfuzzy=true
+  (SecurityEvent | where TimeGenerated >= datetime(<START>) | summarize Rows=count(), Earliest=min(TimeGenerated), Latest=max(TimeGenerated) | extend TableName="SecurityEvent"),
+  (CommonSecurityLog | where TimeGenerated >= datetime(<START>) | summarize Rows=count(), Earliest=min(TimeGenerated), Latest=max(TimeGenerated) | extend TableName="CommonSecurityLog"),
+  (W3CIISLog | where TimeGenerated >= datetime(<START>) | summarize Rows=count(), Earliest=min(TimeGenerated), Latest=max(TimeGenerated) | extend TableName="W3CIISLog"),
+  (DnsEvents | where TimeGenerated >= datetime(<START>) | summarize Rows=count(), Earliest=min(TimeGenerated), Latest=max(TimeGenerated) | extend TableName="DnsEvents"),
+  (DeviceProcessEvents | where TimeGenerated >= datetime(<START>) | summarize Rows=count(), Earliest=min(TimeGenerated), Latest=max(TimeGenerated) | extend TableName="DeviceProcessEvents (MDE connector)")
+| project TableName, Rows, Earliest, Latest

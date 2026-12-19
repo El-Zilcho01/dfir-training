@@ -1,0 +1,11 @@
+// Q-ID-08 (Sentinel AuditLogs) Settles the "illicit consent / OAuth abuse" question. A clean sign-in log does not.
+// For tenant-wide: remove the upn filter and summarize by app with dcount of users.
+let upn = "<UPN>";
+AuditLogs
+| where TimeGenerated between (datetime(<T0>) .. datetime(<T1>))
+| where OperationName has_any ("Consent to application", "Add delegated permission grant",
+    "Add OAuth2PermissionGrant", "Add app role assignment grant to user", "Add service principal",
+    "Add service principal credentials", "Add owner to service principal")
+| where tostring(TargetResources) has upn or tostring(InitiatedBy) has upn
+| extend Actor = tostring(InitiatedBy.user.userPrincipalName), ActorIP = tostring(InitiatedBy.user.ipAddress)
+| project TimeGenerated, OperationName, Result, ResultReason, Actor, ActorIP, TargetResources

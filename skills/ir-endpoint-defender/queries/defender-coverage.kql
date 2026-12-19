@@ -1,0 +1,11 @@
+// Q-EP-00 (Defender) COVERAGE - run first in any hunt. A missing row = table not available.
+// Earliest later than your hunt start = negatives only valid from that date.
+union isfuzzy=true
+  (DeviceProcessEvents | where Timestamp >= ago(30d) | summarize Rows=count(), Earliest=min(Timestamp), Latest=max(Timestamp), Devices=dcount(DeviceId) | extend TableName="DeviceProcessEvents"),
+  (DeviceFileEvents | where Timestamp >= ago(30d) | summarize Rows=count(), Earliest=min(Timestamp), Latest=max(Timestamp), Devices=dcount(DeviceId) | extend TableName="DeviceFileEvents"),
+  (DeviceNetworkEvents | where Timestamp >= ago(30d) | summarize Rows=count(), Earliest=min(Timestamp), Latest=max(Timestamp), Devices=dcount(DeviceId) | extend TableName="DeviceNetworkEvents"),
+  (DeviceRegistryEvents | where Timestamp >= ago(30d) | summarize Rows=count(), Earliest=min(Timestamp), Latest=max(Timestamp), Devices=dcount(DeviceId) | extend TableName="DeviceRegistryEvents"),
+  (DeviceEvents | where Timestamp >= ago(30d) | summarize Rows=count(), Earliest=min(Timestamp), Latest=max(Timestamp), Devices=dcount(DeviceId) | extend TableName="DeviceEvents"),
+  (DeviceFileCertificateInfo | where Timestamp >= ago(30d) | summarize Rows=count(), Earliest=min(Timestamp), Latest=max(Timestamp), Devices=dcount(DeviceId) | extend TableName="DeviceFileCertificateInfo"),
+  (AlertEvidence | where Timestamp >= ago(30d) | summarize Rows=count(), Earliest=min(Timestamp), Latest=max(Timestamp), Devices=dcount(DeviceId) | extend TableName="AlertEvidence")
+| project TableName, Rows, Earliest, Latest, Devices

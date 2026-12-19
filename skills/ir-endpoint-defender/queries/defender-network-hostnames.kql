@@ -1,0 +1,8 @@
+// Q-EP-07 (Defender) Hostname hits where RemoteUrl is blank (HTTPS): inspected connections + DNS responses.
+// A NON-browser process reaching a C2/staging domain = high-confidence infection.
+union isfuzzy=true
+  (DeviceNetworkEvents | where Timestamp >= ago(30d) | where ActionType in ("SslConnectionInspected", "HttpConnectionInspected", "DnsConnectionInspected")),
+  (DeviceEvents | where Timestamp >= ago(30d) | where ActionType == "DnsQueryResponse")
+| extend AF = tostring(AdditionalFields)
+| where AF has_any (<DOMAINS>) or RemoteUrl has_any (<DOMAINS>)
+| project Timestamp, DeviceName, ActionType, InitiatingProcessFileName, RemoteIP, RemotePort, RemoteUrl, AF

@@ -1,0 +1,12 @@
+// Q-ID-14 (Sentinel) Concealment inbox rules: finance/HR terms AND delete/move/mark-read, or blank/punctuation names.
+// New-/Set-InboxRule put the rule in Parameters (Name); Outlook's UpdateInboxRules puts it in OperationProperties (RuleName).
+// A blank name only counts when the name field is present: a missing field is not a blank name.
+OfficeActivity
+| where TimeGenerated between (datetime(<T0>) .. datetime(<T1>))
+| where Operation in ("New-InboxRule", "Set-InboxRule", "UpdateInboxRules")
+| extend P = strcat(tostring(Parameters), tostring(OperationProperties))
+| extend HasName = P matches regex @'"Name":"(Name|RuleName)"'
+| extend RuleName = coalesce(extract(@'"Name":"Name","Value":"([^"]*)"', 1, P), extract(@'"Name":"RuleName","Value":"([^"]*)"', 1, P))
+| where (P has_any ("payroll", "bank", "direct deposit", "invoice", "payment", "wire") and P has_any ("DeleteMessage", "MoveToFolder", "MarkAsRead", "Junk", "Delete", "Move"))
+     or (HasName and RuleName matches regex @"^[\W_]*$")
+| project TimeGenerated, UserId, ClientIP, Operation, RuleName, P

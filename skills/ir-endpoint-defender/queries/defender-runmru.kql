@@ -1,0 +1,5 @@
+// Q-EP-03 (Defender) What was typed or pasted into the Run dialog (RunMRU).
+DeviceRegistryEvents
+| where Timestamp > ago(30d)
+| where RegistryKey has @"Explorer\RunMRU" and ActionType == "RegistryValueSet"
+| project Timestamp, DeviceName, InitiatingProcessAccountName, RegistryValueName, RegistryValueData

@@ -1,0 +1,8 @@
+// Q-EP-02 (Defender) Run-dialog paste executions (ClickFix / fake verification). Parent explorer.exe = user ran it.
+// Expect legitimate admin one-liners too: check destination, signer, prevalence and helpdesk context before calling it malicious.
+DeviceProcessEvents
+| where Timestamp > ago(30d)
+| where InitiatingProcessFileName =~ "explorer.exe"
+| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "mshta.exe", "finger.exe", "ftp.exe", "curl.exe", "msiexec.exe", "rundll32.exe")
+| where ProcessCommandLine has_any ("^", ":~", "-w h", "-windowstyle h", "-enc", "iwr", "irm", "http", "start /min") or ProcessCommandLine matches regex @"[-#=]{8,}\s*$"
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine

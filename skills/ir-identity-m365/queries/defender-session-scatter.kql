@@ -1,0 +1,9 @@
+// Q-ID-05 (Defender) Session scatter fallback. EntraIdSignInEvents has no ASN column, so use country + IP
+// counts; then CloudAppEvents for ISP and anonymous-proxy flags. 30-day retention.
+// Check the table is provisioned first: EntraIdSignInEvents | take 1
+EntraIdSignInEvents
+| where Timestamp between (datetime(<T0>) .. datetime(<T1>))
+| where ErrorCode == 0 and isnotempty(SessionId)
+| summarize Countries = dcount(Country), IPs = dcount(IPAddress), CountrySet = make_set(Country, 10),
+            FirstSeen = min(Timestamp), LastSeen = max(Timestamp) by AccountUpn, SessionId
+| where Countries >= 2

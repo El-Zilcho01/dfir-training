@@ -1,0 +1,5 @@
+// Q-EP-21 (Defender) Where has this account logged on? Pivot after resolving a creator SID or a harvested credential.
+DeviceLogonEvents
+| where Timestamp > ago(30d)
+| where AccountSid == "<SID>" or AccountName =~ "<ACCOUNT>"
+| summarize Logons = count(), First = min(Timestamp), Last = max(Timestamp), Types = make_set(LogonType), Results = make_set(ActionType), SourceIPs = make_set(RemoteIP, 50) by DeviceName

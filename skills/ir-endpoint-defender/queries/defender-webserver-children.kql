@@ -1,0 +1,6 @@
+// Q-EP-15 (Defender) Web-server worker spawning shells, compilers or LOLBins. Integrity level shows privilege.
+DeviceProcessEvents
+| where Timestamp > ago(30d)
+| where InitiatingProcessFileName in~ ("w3wp.exe", "tomcat9.exe", "java.exe", "php-cgi.exe", "httpd.exe", "nginx.exe")
+| where FileName in~ ("cmd.exe", "powershell.exe", "pwsh.exe", "csc.exe", "certutil.exe", "whoami.exe", "reg.exe", "esentutl.exe", "nltest.exe", "net.exe", "net1.exe", "rundll32.exe", "bitsadmin.exe")
+| project Timestamp, DeviceName, InitiatingProcessFileName, InitiatingProcessAccountName, FileName, ProcessCommandLine, AccountName, ProcessIntegrityLevel

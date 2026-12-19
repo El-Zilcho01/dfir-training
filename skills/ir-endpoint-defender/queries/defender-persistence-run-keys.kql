@@ -1,0 +1,14 @@
+// Q-EP-10 (Defender) Run / RunOnce values pointing into user-writable paths or script hosts, plus their StartupApproved state.
+// StartupApproved values hold binary enable/disable flags, never a path, so a path filter can't match them.
+// They are joined back to the flagged Run entries by device + value name instead (shows whether each one is enabled).
+let runHits = DeviceRegistryEvents
+    | where Timestamp > ago(30d)
+    | where RegistryKey has_any (@"CurrentVersion\Run", @"CurrentVersion\RunOnce")
+    | where RegistryValueData has_any (@"\AppData\", @"\Temp\", @"\ProgramData\", "wscript", "cscript", "mshta", "powershell", "rundll32", "node.exe");
+let approved = DeviceRegistryEvents
+    | where Timestamp > ago(30d)
+    | where RegistryKey has @"Explorer\StartupApproved"
+    | join kind=inner (runHits | distinct DeviceId, RegistryValueName) on DeviceId, RegistryValueName;
+union runHits, approved
+| project Timestamp, DeviceName, ActionType, RegistryKey, RegistryValueName, RegistryValueData, InitiatingProcessFileName, InitiatingProcessAccountName
+| order by DeviceName asc, RegistryValueName asc, Timestamp asc

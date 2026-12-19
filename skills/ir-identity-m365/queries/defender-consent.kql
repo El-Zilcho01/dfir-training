@@ -1,0 +1,6 @@
+// Q-ID-09 (Defender) Consent / service-principal changes WITH network context (ISP, proxy flag, country).
+// Only this variant shows whether a consent came from attacker infrastructure. Include blocked attempts (intent).
+CloudAppEvents
+| where Timestamp between (datetime(<T0>) .. datetime(<T1>))
+| where ActionType has_any ("Consent to application", "Add delegated permission grant", "Add OAuth2PermissionGrant", "Add service principal", "Add app role assignment")
+| project Timestamp, ActionType, AccountDisplayName, AccountObjectId, IPAddress, ISP, CountryCode, IsAnonymousProxy, ObjectName, RawEventData

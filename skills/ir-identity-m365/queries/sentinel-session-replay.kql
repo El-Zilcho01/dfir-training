@@ -1,0 +1,22 @@
+// Q-ID-04 (Sentinel) Session-ID test for token replay.
+// One SessionId presented from 2+ ASNs AND 2+ countries = replay candidate.
+// Mobile roaming / CGNAT can cross ASNs: confirm device + user agent before calling replay.
+// One SessionId across many IPs inside ONE commodity VPN provider = exit rotation, not replay.
+// LocationDetails is dynamic in SigninLogs but a string in AADNonInteractiveUserSignInLogs, so parse it
+// per table BEFORE the union (after the union the column splits by type and .countryOrRegion errors).
+let t0 = datetime(<T0>);
+let t1 = datetime(<T1>);
+let interactive = SigninLogs
+    | where TimeGenerated between (t0 .. t1)
+    | extend Country = tostring(LocationDetails.countryOrRegion);
+let noninteractive = AADNonInteractiveUserSignInLogs
+    | where TimeGenerated between (t0 .. t1)
+    | extend Country = tostring(parse_json(LocationDetails).countryOrRegion);
+union interactive, noninteractive
+| where ResultType == "0" and isnotempty(SessionId)
+| extend ASN = tostring(AutonomousSystemNumber)
+| summarize ASNs = dcount(ASN), Countries = dcount(Country), ASNSet = make_set(ASN, 20),
+            IPs = dcount(IPAddress), UserAgents = make_set(UserAgent, 5),
+            FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by UserPrincipalName, SessionId
+| where ASNs >= 2 and Countries >= 2

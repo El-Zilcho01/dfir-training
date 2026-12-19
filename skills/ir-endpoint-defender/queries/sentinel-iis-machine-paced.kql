@@ -1,0 +1,11 @@
+// Q-EP-19 (Sentinel) Machine-paced clients (automated / agentic tooling): steady median gap of seconds, low variance.
+W3CIISLog
+| where TimeGenerated > ago(14d)
+| summarize n = count(), t = make_list(TimeGenerated, 5000) by cIP, Computer
+| where n >= 50
+| mv-apply t to typeof(datetime) on (
+    order by t asc
+    | extend gap = datetime_diff('second', t, prev(t))
+    | where gap > 0
+    | summarize med = percentile(gap, 50), sd = stdev(gap))
+| where med between (5 .. 20) and sd < med

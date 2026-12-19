@@ -1,0 +1,9 @@
+// Q-ID-06 (Defender) A user's cloud-app activity by network: ISP, country, anonymous proxy.
+// Settles: did activity come from anywhere outside the user's baseline? Expect only baseline networks
+// and the mail provider's backend. Any hosting / VPN / Tor row overturns "no compromise".
+CloudAppEvents
+| where Timestamp between (datetime(<T0>) .. datetime(<T1>))
+| where AccountObjectId == "<ACCOUNT_OBJECT_ID>" or tostring(RawEventData) has "<UPN>"
+| summarize Events = count(), Actions = make_set(ActionType, 20), First = min(Timestamp), Last = max(Timestamp)
+    by IPAddress, ISP, CountryCode, IsAnonymousProxy
+| order by Events desc

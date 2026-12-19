@@ -1,0 +1,9 @@
+// Q-EP-14 (Sentinel) Proof an ActiveScript consumer FIRED: scrcons.exe logons in the creator's context on any host.
+// Signature: 4648 by scrcons, then 4624 type 3, then 4634 within milliseconds.
+SecurityEvent
+| where TimeGenerated > ago(<LOOKBACK>)
+| where EventID in (4624, 4648, 4634)
+| where TargetUserName =~ "<ACCOUNT>" or SubjectUserName =~ "<ACCOUNT>"
+| where ProcessName endswith "scrcons.exe" or EventID == 4634
+| project TimeGenerated, Computer, EventID, LogonType, TargetUserName, SubjectUserName, ProcessName, IpAddress
+| order by Computer asc, TimeGenerated asc

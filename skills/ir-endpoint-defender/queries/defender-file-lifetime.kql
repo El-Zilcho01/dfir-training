@@ -1,0 +1,7 @@
+// Q-EP-08 (Defender) Was it deleted / quarantined, or may it still be on disk? No removal row = "no recorded removal"; confirm on the device.
+// Antivirus ActionTypes are single tokens (AntivirusDetection, AntivirusReport, ...): match with startswith, not has.
+union isfuzzy=true
+  (DeviceFileEvents | where Timestamp >= datetime(<T0>) | where DeviceName startswith "<HOST>" | where SHA1 in (<SHA1S>) or FileName in~ (<FILENAMES>) or PreviousFileName in~ (<FILENAMES>) | extend Source = "File"),
+  (DeviceEvents | where Timestamp >= datetime(<T0>) | where DeviceName startswith "<HOST>" | where ActionType startswith "Antivirus" or SHA1 in (<SHA1S>) | extend Source = "Event", Detail = tostring(AdditionalFields))
+| project Timestamp, Source, ActionType, FileName, FolderPath, SHA1, InitiatingProcessFileName, Detail
+| order by Timestamp asc

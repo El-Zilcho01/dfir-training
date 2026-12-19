@@ -1,0 +1,6 @@
+// Q-EP-13 (Defender) What WMI consumers / script hosts launched. ActiveScript consumers run in scrcons.exe, CommandLine consumers under WmiPrvSE.exe.
+DeviceProcessEvents
+| where Timestamp > ago(30d)
+| where InitiatingProcessFileName in~ ("WmiPrvSE.exe", "scrcons.exe", "wscript.exe", "cscript.exe")
+| where FileName in~ ("powershell.exe", "pwsh.exe", "cmd.exe", "mshta.exe", "rundll32.exe", "regsvr32.exe")
+| project Timestamp, DeviceName, InitiatingProcessFileName, FileName, ProcessCommandLine, AccountName, AccountSid

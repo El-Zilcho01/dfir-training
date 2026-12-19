@@ -1,0 +1,7 @@
+// Q-EP-01 (Defender) Has the platform already alerted on these indicators?
+let Start = ago(30d);
+AlertEvidence
+| where Timestamp >= Start
+| where SHA256 in~ (<SHA256S>) or RemoteUrl has_any (<DOMAINS>) or FileName in~ (<FILENAMES>) or FolderPath has_any (<FAMILY_DIRS>)
+| join kind=leftouter (AlertInfo | where Timestamp >= Start | project AlertId, Severity, Category) on AlertId
+| project Timestamp, AlertId, Title, Severity, Category, DetectionSource, EntityType, DeviceName, FileName, SHA256, RemoteUrl

@@ -1,0 +1,6 @@
+// Q-EP-04 (Defender) Installer launched straight from a URL. A command line is an ATTEMPT:
+// confirm with a connection to that host and a FileCreated before calling it "downloaded".
+DeviceProcessEvents
+| where Timestamp > ago(30d)
+| where FileName =~ "msiexec.exe" and ProcessCommandLine matches regex @"(?i)/i\s+[\x22']?https?://"
+| project Timestamp, DeviceName, AccountName, ProcessCommandLine, InitiatingProcessFileName, InitiatingProcessCommandLine

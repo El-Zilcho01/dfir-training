@@ -1,0 +1,11 @@
+// Q-EP-20 (Sentinel) Spray / lateral-movement OUTCOMES on the domain controller (run against targets, not the source host).
+// 4624 success, 4625 failure, 4740 lockout, 4768/4769 TGT/TGS (4769 bursts for user SPNs = Kerberoast), 4771/4776 pre-auth/NTLM.
+// 4769 writes TargetUserName as user@REALM, the others as the bare account name: normalise before matching.
+// Put <ACCOUNTS> in as lower-case sAMAccountNames. Kerberos events give IpAddress as ::ffff:a.b.c.d; 4776 has Workstation, no IP.
+SecurityEvent
+| where TimeGenerated between (datetime(<T0>) .. datetime(<T1>))
+| where EventID in (4624, 4625, 4740, 4768, 4769, 4771, 4776)
+| extend Account = tolower(tostring(split(TargetUserName, "@")[0]))
+| where Account in (<ACCOUNTS>)
+| extend Src = trim_start(@"::ffff:", IpAddress)
+| summarize Events = count(), Sources = make_set(Src, 20), Workstations = make_set(coalesce(WorkstationName, Workstation), 20), Hosts = make_set(Computer, 20) by Account, EventID

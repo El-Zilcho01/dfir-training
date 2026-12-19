@@ -1,0 +1,9 @@
+// Q-ID-13 (Sentinel) Mailbox-operation victims from attacker IPs. Finds victims that sign-in hunts miss.
+// Treat consumer-VPN ranges as enrichment, not as a trigger.
+let attackerIPs = dynamic([<ATTACKER_IPS>]);
+OfficeActivity
+| where TimeGenerated between (datetime(<T0>) .. datetime(<T1>))
+| where Operation in ("MailItemsAccessed", "Send", "SendAs", "SendOnBehalf", "New-InboxRule", "Set-InboxRule",
+                      "UpdateInboxRules", "Create", "MoveToDeletedItems", "HardDelete")
+| where ClientIP has_any (attackerIPs) or Client_IPAddress has_any (attackerIPs)
+| summarize Ops = make_set(Operation), Events = count(), First = min(TimeGenerated), Last = max(TimeGenerated) by UserId, ClientIP

@@ -1,0 +1,9 @@
+// Q-ID-12 (Sentinel) Last second factor the user actually completed (ignores password and "previously satisfied").
+// AuthenticationDetails is a string column in SigninLogs: convert it before mv-expand.
+SigninLogs
+| where TimeGenerated > ago(60d)
+| where UserPrincipalName =~ "<UPN>"
+| mv-expand AD = todynamic(AuthenticationDetails)
+| extend Method = tostring(AD.authenticationMethod), Succeeded = tobool(AD.succeeded), Step = tostring(AD.authenticationStepResultDetail)
+| where Method !in ("Password", "Previously satisfied", "")
+| summarize LastUsed = max(TimeGenerated), Uses = count(), Results = make_set(Step, 5) by Method, Succeeded

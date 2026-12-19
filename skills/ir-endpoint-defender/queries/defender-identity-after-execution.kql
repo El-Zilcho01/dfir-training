@@ -1,0 +1,8 @@
+// Q-EP-23 (Defender) Did the user's sign-ins change after the endpoint execution? Credential-theft questions are answered here, not from endpoint TLS.
+// Every new network: WHOIS/ASN before clearing it. Check the table is provisioned first.
+let T0 = datetime(<EXECUTION_TIME>);
+EntraIdSignInEvents
+| where Timestamp between ((T0 - 7d) .. (T0 + 7d))
+| where AccountUpn =~ "<UPN>"
+| extend After = Timestamp > T0
+| summarize FirstSeen = min(Timestamp), LastSeen = max(Timestamp), SignIns = count(), Failures = countif(ErrorCode != 0), Apps = make_set(Application, 15) by IPAddress, Country, After

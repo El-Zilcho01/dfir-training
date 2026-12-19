@@ -1,0 +1,11 @@
+// Q-EP-11 (Defender) Scheduled-task persistence that survives path hiding (env-var paths, encoded PowerShell wrappers).
+DeviceEvents
+| where Timestamp > ago(30d)
+| where ActionType startswith "ScheduledTask"
+| extend P = parse_json(AdditionalFields)
+| extend Blob = strcat(tostring(P.TaskName), " ", tostring(P.TaskContent))
+| extend EncodedPS = Blob contains "powershell" and (Blob contains "EncodedCommand" or Blob contains "FromBase64String" or Blob matches regex @"(?i)\s-(e|ec|en|enc|enco|encod|encode|encoded)\s"),
+         UserProfileExe = Blob has_any (@"\AppData\", "LOCALAPPDATA", "APPDATA"),
+         Family = Blob has_any (<FAMILY_TERMS>)
+| where Family or EncodedPS or UserProfileExe
+| project Timestamp, DeviceName, ActionType, TaskName = tostring(P.TaskName), EncodedPS, UserProfileExe, Family, Blob

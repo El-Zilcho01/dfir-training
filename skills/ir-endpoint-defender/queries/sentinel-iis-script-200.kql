@@ -1,0 +1,7 @@
+// Q-EP-18 (Sentinel) Script served 200 from an upload/attachment path - strongest single IIS web-shell signal.
+// Behind a balancer, cIP is the balancer: use the X-Forwarded-For field if logged.
+// scStatus is a string column in W3CIISLog: compare to "200", not 200.
+W3CIISLog
+| where TimeGenerated > ago(<LOOKBACK>) and scStatus == "200"
+| where csUriStem matches regex @"(?i)/(attach|upload|files?|media|temp|tmp)[^/]*/[^/]+\.(aspx|ashx|asmx|asp|jsp|jspx|php)$"
+| summarize Hits = count(), Paths = make_set(csUriStem, 20), UserAgents = make_set(csUserAgent, 10), First = min(TimeGenerated), Last = max(TimeGenerated) by cIP, Computer

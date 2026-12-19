@@ -1,0 +1,9 @@
+// Q-EP-06 (Defender) Rename-proof pivot on the code-signing certificate.
+let Start = ago(30d);
+let Sha1s = DeviceFileCertificateInfo
+    | where Timestamp >= Start
+    | where Signer has "<SIGNER>" or CertificateSerialNumber =~ "<SERIAL>"
+    | distinct SHA1;
+union isfuzzy=true
+  (DeviceFileCertificateInfo | where Timestamp >= Start and SHA1 in (Sha1s) | summarize FirstSeen=min(Timestamp), Devices=make_set(DeviceName, 100), Signer=any(Signer), Issuer=any(Issuer) by SHA1 | extend Source="certificate"),
+  (DeviceProcessEvents | where Timestamp >= Start and SHA1 in (Sha1s) | summarize FirstSeen=min(Timestamp), Devices=make_set(DeviceName, 100), Names=make_set(FileName, 20) by SHA1 | extend Source="execution")

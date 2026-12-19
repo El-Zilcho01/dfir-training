@@ -1,0 +1,9 @@
+// Q-ID-03 (Sentinel) Who was really targeted? Rank failed accounts by distinct source IPs.
+// Many distinct sources = genuinely sprayed. A single source = usually the user mistyping.
+// Zero 50034 ("user does not exist") across a large spray = the actor holds a valid user list.
+SigninLogs
+| where TimeGenerated between (datetime(<T0>) .. datetime(<T1>))
+| where ResultType != "0"
+| summarize sources = dcount(IPAddress), attempts = count(), codes = make_set(ResultType, 10),
+            apps = make_set(AppDisplayName, 10) by UserPrincipalName
+| order by sources desc

@@ -1,0 +1,14 @@
+// Q-ID-02 (Sentinel) Spray successes: a spray source that later signed in successfully.
+// Settles: did the spray land anywhere?  ANY ROW = live compromise; go to the per-account flow.
+let t0 = datetime(<T0>);
+let t1 = datetime(<T1>);
+let sprayIPs = SigninLogs
+    | where TimeGenerated between (t0 .. t1)
+    | where ResultType in ("50126","50053","50055","50056","50034")
+    | summarize fails = count(), victims = dcount(UserPrincipalName) by IPAddress
+    | where fails >= 3 and victims >= 2
+    | distinct IPAddress;
+union SigninLogs, AADNonInteractiveUserSignInLogs
+| where TimeGenerated between (t0 .. t1)
+| where ResultType == "0" and IPAddress in (sprayIPs)
+| project TimeGenerated, Type, UserPrincipalName, AppDisplayName, IPAddress, ASN = tostring(AutonomousSystemNumber), SessionId

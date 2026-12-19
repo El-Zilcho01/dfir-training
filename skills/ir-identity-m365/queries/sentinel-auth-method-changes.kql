@@ -1,0 +1,8 @@
+// Q-ID-10 (Sentinel AuditLogs) MFA / auth-method and device registrations for a user (persistence via a new factor).
+// Pair with a directory read of REGISTERED methods: logs only show factors that were used.
+AuditLogs
+| where TimeGenerated > ago(30d)
+| where OperationName has_any ("security info", "authentication method", "Add registered device", "Register device")
+| where tostring(TargetResources) has "<UPN>" or tostring(InitiatedBy) has "<UPN>"
+| extend Actor = tostring(InitiatedBy.user.userPrincipalName), ActorIP = tostring(InitiatedBy.user.ipAddress)
+| project TimeGenerated, OperationName, Result, Actor, ActorIP, TargetResources

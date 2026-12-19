@@ -1,0 +1,7 @@
+// Q-EP-09 (Defender) Before releasing an isolated host: any remaining chain artifact, persistence value or IOC contact after cleanup?
+// Every row must be empty or explained. Fill one block per artifact class from your artifact x removal table.
+union isfuzzy=true
+  (DeviceFileEvents | where DeviceName =~ "<HOST>" and Timestamp >= datetime(<CLEANUP_TIME>) | where FolderPath has_any (<INSTALL_DIRS>) | extend Check = "files in install dirs"),
+  (DeviceRegistryEvents | where DeviceName =~ "<HOST>" and Timestamp >= datetime(<CLEANUP_TIME>) | where RegistryValueName in~ (<RUN_VALUES>) or RegistryValueData has_any (<INSTALL_DIRS>) | extend Check = "persistence values"),
+  (DeviceNetworkEvents | where DeviceName =~ "<HOST>" and Timestamp >= datetime(<CLEANUP_TIME>) | where RemoteUrl has_any (<DOMAINS>) or RemoteIP in (<IPS>) | extend Check = "IOC contact")
+| project Timestamp, Check, ActionType, FolderPath, FileName, RegistryKey, RegistryValueName, RemoteUrl, RemoteIP, InitiatingProcessFileName

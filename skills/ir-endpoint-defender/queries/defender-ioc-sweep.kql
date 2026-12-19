@@ -1,0 +1,13 @@
+// Q-EP-05 (Defender) Exact IOC sweep across process / file / image-load, object AND initiator, multiple hash types, PE metadata.
+// For windows older than 30 days use the Sentinel copy of these tables with TimeGenerated.
+let Start = ago(30d);
+union isfuzzy=true
+  (DeviceProcessEvents | where Timestamp >= Start | extend T = "Process"),
+  (DeviceFileEvents | where Timestamp >= Start | extend T = "File"),
+  (DeviceImageLoadEvents | where Timestamp >= Start | extend T = "ImageLoad")
+| extend HashHit = SHA256 in~ (<SHA256S>) or SHA1 in~ (<SHA1S>) or MD5 in~ (<MD5S>) or InitiatingProcessSHA256 in~ (<SHA256S>) or InitiatingProcessMD5 in~ (<MD5S>),
+         NameHit = FileName in~ (<FILENAMES>) or InitiatingProcessFileName in~ (<FILENAMES>),
+         MetaHit = ProcessVersionInfoCompanyName =~ "<COMPANY>" or ProcessVersionInfoProductName has "<PRODUCT>" or InitiatingProcessVersionInfoCompanyName =~ "<COMPANY>"
+| where HashHit or NameHit or MetaHit
+| extend Evidence = case(HashHit, "known_hash", MetaHit, "pe_metadata", "filename_only")
+| project Timestamp, T, DeviceName, Evidence, ActionType, FileName, FolderPath, SHA256, SHA1, MD5, FileOriginUrl, FileOriginReferrerUrl, InitiatingProcessFileName, InitiatingProcessCommandLine

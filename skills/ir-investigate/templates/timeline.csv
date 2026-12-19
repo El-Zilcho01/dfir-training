@@ -1,0 +1,2 @@
+time_utc,source,entity_type,entity,event,detail,evidence_ref,evidence_kind,confidence
+2026-01-01T00:00:00Z,<Defender AH | Sentinel | M365 UAL | Entra sign-in | IdP owner | user report>,<user|device|ip|file|mailbox|app>,<placeholder>,<short event>,<key fields>,Q-001,<analyzed|supplied>,<confirmed|probable|possible>

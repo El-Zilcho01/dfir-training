@@ -1,0 +1,5 @@
+// Q-EP-22 (Defender) Resolve an on-prem SID to an identity.
+IdentityInfo
+| where OnPremSid == "<SID>"
+| summarize arg_max(Timestamp, *) by OnPremSid
+| project AccountName, AccountUpn, IsAccountEnabled, JobTitle, Department

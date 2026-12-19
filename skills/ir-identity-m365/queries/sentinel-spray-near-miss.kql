@@ -1,0 +1,17 @@
+// Q-ID-01 (Sentinel) Spray near-misses: password correct, stopped only by MFA / Conditional Access.
+// Settles: did any sprayed account's password actually work?  ANY ROW = that password is burned; reset today.
+// Spray sources are derived from the failures themselves (no hand-built IP/ASN list).
+let t0 = datetime(<T0>);
+let t1 = datetime(<T1>);
+let sprayIPs = SigninLogs
+    | where TimeGenerated between (t0 .. t1)
+    | where ResultType in ("50126","50053","50055","50056","50034")
+    | summarize fails = count(), victims = dcount(UserPrincipalName) by IPAddress
+    | where fails >= 3 and victims >= 2
+    | distinct IPAddress;
+SigninLogs
+| where TimeGenerated between (t0 .. t1)
+| where ResultType in ("50074","50076","50079","50158","500121","53003","50131")
+| where IPAddress in (sprayIPs)
+| project TimeGenerated, UserPrincipalName, ResultType, ResultDescription, AppDisplayName, IPAddress,
+          ASN = tostring(AutonomousSystemNumber), AuthenticationRequirement, ConditionalAccessStatus

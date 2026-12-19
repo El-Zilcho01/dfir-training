@@ -1,0 +1,6 @@
+// Q-EP-16 (Defender) Script or binary written by the web worker (first leg of write -> compile -> child).
+DeviceFileEvents
+| where Timestamp > ago(30d) and ActionType == "FileCreated"
+| where InitiatingProcessFileName in~ ("w3wp.exe", "php-cgi.exe", "httpd.exe", "java.exe", "tomcat9.exe")
+| where FileName matches regex @"(?i)\.(aspx|ashx|asmx|asp|jsp|jspx|php|config|exe|dll|ps1)$"
+| project Timestamp, DeviceName, FolderPath, FileName, SHA256, InitiatingProcessAccountName

@@ -1,0 +1,8 @@
+// Q-EP-17 (Defender) Did the web-shell lineage reach SYSTEM? Claim escalation from integrity, not from the tool that was run.
+// An app-pool identity is the pool name (e.g. DefaultAppPool) in the domain "IIS APPPOOL": match the domain, not the name.
+DeviceProcessEvents
+| where Timestamp > ago(30d) and DeviceName =~ "<HOST>"
+| where ProcessIntegrityLevel =~ "System"
+| where FileName in~ ("cmd.exe", "powershell.exe", "reg.exe", "esentutl.exe", "rundll32.exe")
+| where InitiatingProcessAccountDomain =~ "IIS APPPOOL" or InitiatingProcessParentFileName =~ "w3wp.exe" or InitiatingProcessFileName in~ ("powershell.exe", "cmd.exe")
+| project Timestamp, FileName, ProcessCommandLine, AccountName, InitiatingProcessFileName, InitiatingProcessAccountDomain, InitiatingProcessAccountName, InitiatingProcessIntegrityLevel, InitiatingProcessCommandLine

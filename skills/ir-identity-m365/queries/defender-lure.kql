@@ -1,0 +1,12 @@
+// Q-ID-15 (Defender) Find the lure: mail -> URL -> click in the 21 days before first malicious access.
+// A click shortly before first access is the strongest link. Zapped lures leave EmailPostDeliveryEvents.
+let upn = "<UPN>";
+let firstAccess = datetime(<FIRST_ACCESS>);
+EmailEvents
+| where Timestamp between ((firstAccess - 21d) .. firstAccess)
+| where RecipientEmailAddress =~ upn
+| join kind=leftouter (EmailUrlInfo | project NetworkMessageId, Url, UrlDomain) on NetworkMessageId
+| join kind=leftouter (UrlClickEvents | where AccountUpn =~ upn | project ClickTime = Timestamp, Url, ActionType, IsClickedThrough) on Url
+| join kind=leftouter (EmailPostDeliveryEvents | project NetworkMessageId, PostAction = Action, PostActionType = ActionType) on NetworkMessageId
+| project Timestamp, SenderFromAddress, Subject, ThreatTypes, DeliveryAction, Url, ClickTime, IsClickedThrough, PostAction, PostActionType
+| order by Timestamp asc

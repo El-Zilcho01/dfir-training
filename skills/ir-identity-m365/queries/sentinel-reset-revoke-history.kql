@@ -1,0 +1,14 @@
+// Q-ID-11 (Sentinel AuditLogs) Was a reset / revoke / disable already done, and from where?
+// A change written by the sync agent originated on-prem: check DC events 4723 (self) vs 4724 (by another account).
+// "Revoke sessions" is not logged under a name containing "Revoke": it appears as a refresh-token-timestamp update
+// (both known names below; confirm the name your tenant records). Disabling an account usually appears as
+// "Update user" with AccountEnabled among the modified properties.
+AuditLogs
+| where TimeGenerated between (datetime(<T0>) .. datetime(<T1>))
+| where OperationName in~ ("Reset user password", "Change user password", "Reset password (by admin)",
+                           "Reset password (self-service)", "Change password (self-service)",
+                           "Update StsRefreshTokenValidFrom Timestamp", "Invalidate all refresh tokens for user",
+                           "Disable account", "Enable account", "Update user")
+| where OperationName !~ "Update user" or tostring(TargetResources) has "AccountEnabled"
+| where tostring(TargetResources) has "<UPN>"
+| project TimeGenerated, OperationName, Result, InitiatedBy, TargetResources, AdditionalDetails
